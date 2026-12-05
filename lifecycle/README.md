@@ -1,0 +1,9 @@
+# Lifecycle command center
+
+Static offline prototype. Serve this directory from a local static server (for example `python3 -m http.server 8000 --bind 127.0.0.1`), then open http://127.0.0.1:8000. Test with `node --test model.test.mjs`. No dependencies, credentials, live APIs or deployment.
+
+This is intentionally separate from the household portal and the unmerged workspace experiment. Public planning data is drawn from PerkForge platform docs; operational backup/recovery evidence is unknown, never assumed. The demo state is temporary and every simulated action is explicitly labeled. It records no real approval or current health.
+
+## Target operational workflow (not implemented)
+
+A platform-owned backend can prepare a feature branch and reviewable MR from a pinned approved plan, associate the exact commit and independent evidence, and expose a constrained stage-specific workflow for authenticated reviewers. Separate author and reviewer roles, human review and approval, protected main, independent verification and audited release authorization. Never let a backend approve its own change, push directly to main, or automatically progress a live stage. A merge is not execution authority. Each action must be bound to a specific immutable proposed revision and approved target; pause on missing or stale evidence. Keep secrets in approved credential stores, not client code or Git. Real execution and deployment require separate design and explicit approval. No live integrations are included here.
