@@ -2,7 +2,7 @@
 
 Static offline prototype. Serve this directory from a local static server (for example `python3 -m http.server 8000 --bind 127.0.0.1`), then open http://127.0.0.1:8000. Test with `node --test model.test.mjs`. No dependencies, credentials, live APIs or deployment.
 
-This is intentionally separate from the household portal and the unmerged workspace experiment. Public planning data is drawn from PerkForge platform docs; operational backup/recovery evidence is unknown, never assumed. The demo state is temporary and every simulated action is explicitly labeled. It records no real approval or current health.
+This is intentionally separate from the household portal and the unmerged workspace experiment. Public planning data is drawn from PerkForge platform docs; operational backup/recovery evidence is unknown, never assumed. Day-zero initial install and day-two upgrade have independent simulation histories. New-cluster selection is synthetic, not a deployment contract. The demo state is temporary and every simulated action is explicitly labeled. It records no real approval or current health.
 
 ## Target operational workflow (not implemented)
 
