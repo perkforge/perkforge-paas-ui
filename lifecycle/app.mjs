@@ -1,4 +1,4 @@
-import {versions,gates,installGates,workflowStages,actions,initial,transition} from "./model.mjs";
+import {versions,gates,installGates,workflowStages,actions,initial,transition,toolCatalog,filterTools,healthChecks,exportSimulation} from "./model.mjs";
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const by=id=>document.getElementById(id);
 let state=initial(), selected=0;
@@ -8,6 +8,7 @@ function render(){
   const stages=workflowStages(state.mode), installing=state.mode==="install";
   by("upgrade-mode").setAttribute("aria-pressed",String(!installing));by("install-mode").setAttribute("aria-pressed",String(installing));
   by("install-context").hidden=!installing;by("target-path").textContent=installing?"Candidate initial install":"Three proposed hops";
+  by("context-title").textContent=installing?"New cluster · planning only":"Existing cluster · planning only";
   by("matrix-heading").textContent=installing?"Candidate installation versions":"Version matrix";
   const table=by("versions");table.replaceChildren();versions.forEach(row=>{const tr=el("tr");row.map((v,i)=>installing&&i===1?"New target":installing&&i===3&&row[0]==="Big Bang"?"Exact initial-install pin":v).forEach(v=>tr.append(el("td",v)));table.append(tr);});
   const gateList=by("gates");gateList.replaceChildren();(installing?installGates:gates).forEach(g=>{const li=el("li",g);li.append(el("span","UNKNOWN"));gateList.append(li);});
@@ -38,3 +39,17 @@ function targetSummary(){by("target-summary").textContent=`Planning selection: $
 for(const id of ["target-name","environment","provider","profile"])by(id).addEventListener("input",targetSummary);
 targetSummary();
 render();
+
+let category="All",selectedTool="terminal";
+const categories=["All",...new Set(toolCatalog.map(t=>t[2]))];
+function renderTools(){
+  const filters=by("tool-filters");filters.replaceChildren();
+  categories.forEach(c=>{const b=el("button",c);b.type="button";b.setAttribute("aria-pressed",String(c===category));b.onclick=()=>{category=c;selectedTool=filterTools(c)[0]?.[0];renderTools();filters.querySelector('[aria-pressed="true"]')?.focus();};filters.append(b);});
+  const list=by("tools");list.replaceChildren();
+  filterTools(category).forEach(([id,name,group])=>{const b=el("button",undefined,"tool-card");b.type="button";b.setAttribute("aria-pressed",String(id===selectedTool));b.append(el("small",group),el("strong",name),el("span","Not connected"));b.onclick=()=>{selectedTool=id;renderTools();list.querySelector('[aria-pressed="true"]')?.focus();};list.append(b);});
+  const tool=toolCatalog.find(t=>t[0]===selectedTool), detail=by("tool-detail");detail.replaceChildren();
+  if(tool){const [,name,,description,url]=tool;const link=el("a","Open documentation / repository ↗");link.href=url;link.target="_blank";link.rel="noopener noreferrer";detail.append(el("strong",name),el("p",description),el("p","Live launch requires an authenticated target and reviewed authorization. No shared privileged session."),link);}
+}
+healthChecks.forEach(name=>{const card=el("article",undefined,"health-card");card.append(el("strong",name),el("span","UNKNOWN · no evidence"));by("health").append(card);});
+by("export-demo").onclick=()=>{const data=JSON.stringify(exportSimulation(state),null,2);const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));const a=el("a");a.href=url;a.download="perkforge-simulated-audit.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+renderTools();
