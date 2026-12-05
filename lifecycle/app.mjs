@@ -1,4 +1,4 @@
-import {versions,gates,installGates,workflowStages,actions,initial,transition,toolCatalog,filterTools,healthChecks,exportSimulation} from "./model.mjs";
+import {versions,gates,installGates,workflowStages,actions,initial,transition,toolCatalog,filterTools,healthChecks,exportSimulation,rollbackPaths,canProposeRollback,rollbackTransition,dataRecovery} from "./model.mjs";
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const by=id=>document.getElementById(id);
 let state=initial(), selected=0;
@@ -24,13 +24,14 @@ function render(){
   const controls=by("actions");controls.replaceChildren();
   actions.forEach(([action,label,role],i)=>{
     const b=el("button",label);b.type="button";b.append(el("span",role));
-    b.disabled=state.stage===stages.length||state.step!==i||selected!==state.stage;
+    b.disabled=!!state.rollback||state.stage===stages.length||state.step!==i||selected!==state.stage;
     b.onclick=()=>{state=transition(state,action);sessions[state.mode]=state;selected=Math.min(state.stage,stages.length-1);render();controls.querySelector("button:not(:disabled)")?.focus();};
     controls.append(b);
   });
   const audit=by("audit");audit.replaceChildren();
   if(!state.history.length)audit.append(el("li","No simulated events yet."));
   else state.history.slice().reverse().forEach(item=>audit.append(el("li",item)));
+  renderRollback();
 }
 by("reset").onclick=()=>{state=initial(state.mode);sessions[state.mode]=state;selected=0;render();};
 function switchMode(mode){state=sessions[mode];selected=Math.min(state.stage,workflowStages(mode).length-1);render();}
@@ -53,3 +54,15 @@ function renderTools(){
 healthChecks.forEach(name=>{const card=el("article",undefined,"health-card");card.append(el("strong",name),el("span","UNKNOWN · no evidence"));by("health").append(card);});
 by("export-demo").onclick=()=>{const data=JSON.stringify(exportSimulation(state),null,2);const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));const a=el("a");a.href=url;a.download="perkforge-simulated-audit.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 renderTools();
+
+function renderRollback(){
+ const controls=by("rollback-actions"), r=state.rollback, stages=workflowStages(state.mode);
+ controls.replaceChildren();
+ by("rollback-point").textContent=state.stage>0?stages[state.stage-1][0]+" · demo accepted":"Not verified";
+ by("rollback-state").textContent=r?rollbackPaths.find(p=>p[0]===r.kind)[1]:"None";
+ by("rollback-message").textContent=r?"Promotion paused for simulated rollback. No live action occurs.":canProposeRollback(state)?"A simulated stage is eligible for a rollback proposal.":"First simulate a triggered or accepted stage to explore rollback.";
+ const add=(label,action,kind,disabled=false)=>{const b=el("button",label);b.type="button";b.disabled=disabled;b.onclick=()=>{state=rollbackTransition(state,action,kind);sessions[state.mode]=state;selected=Math.min(state.stage,stages.length-1);render();};controls.append(b);};
+ if(!r){rollbackPaths.forEach(([kind,label,desc])=>{const p=el("p",desc,"fine");controls.append(p);add("Simulate "+label+" proposal","propose",kind,!canProposeRollback(state));});}
+ else {const path=rollbackPaths.find(p=>p[0]===r.kind);controls.append(el("p",path[2],"fine"));add("Simulate human confirmation","confirm",undefined,r.step!==0);add("Simulate rollback workflow","run",undefined,r.step!==1);add("Simulate independent verification","verify",undefined,r.step!==2);add("Cancel proposal","cancel",undefined,r.step!==0);}
+}
+dataRecovery.forEach(row=>{const tr=el("tr");row.forEach(v=>tr.append(el("td",v)));by("data-recovery").append(tr);});
