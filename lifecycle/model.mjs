@@ -50,3 +50,24 @@ export function transition(state, action) {
   return { mode: state.mode, stage: next === actions.length ? state.stage + 1 : state.stage,
     step: next === actions.length ? 0 : next, history: [...state.history, entry] };
 }
+
+export const toolCatalog = [
+ ["terminal","Terminal","Inspect","Short-lived engineer session bound to approved target and identity.","https://kubernetes.io/docs/reference/kubectl/"],
+ ["k9s","K9s","Inspect","Terminal UI for inspecting workloads, events and logs under the engineer's own RBAC.","https://k9scli.io/"],
+ ["headlamp","Headlamp","Inspect","Cluster resource views and workload status.","https://headlamp.dev/"],
+ ["rancher","Rancher","Inspect","Cluster management and node health.","https://ranchermanager.docs.rancher.com/"],
+ ["flux","Flux","Delivery","Source and reconciliation health, immutable release evidence.","https://fluxcd.io/flux/"],
+ ["git","GitHub / GitLab","Delivery","Review branch, MR, checks and exact approved release; separate author and reviewer.","https://github.com/perkforge/perkforge-platform"],
+ ["helm","Helm / Kustomize","Delivery","Review rendered charts and target-specific manifests.","https://helm.sh/docs/"],
+ ["grafana","Grafana","Observe","Dashboards and time-series health evidence for the selected target.","https://grafana.com/docs/grafana/"],
+ ["logs","Loki / logs","Observe","Review authorized logs and events without exposing credentials or tenant data.","https://grafana.com/docs/loki/"],
+ ["alerts","Alertmanager","Observe","Review scoped alerts and maintenance status.","https://prometheus.io/docs/alerting/latest/alertmanager/"],
+ ["longhorn","Longhorn","Recover","Review volume, replica, snapshot and backup readiness.","https://longhorn.io/docs/"],
+ ["velero","Velero","Recover","Review backup and independent restore evidence.","https://velero.io/docs/"],
+ ["identity","Keycloak / RBAC","Govern","Verify user identity, role separation and target-scoped access.","https://www.keycloak.org/documentation"],
+ ["policy","Big Bang / policies","Govern","Review policy, network boundaries and published security evidence.","https://docs-bigbang.dso.mil/latest/"],
+ ["c4","Architecture / C4","Govern","Review declared boundaries and architecture diagrams.","https://github.com/perkforge/perkforge-platform/tree/main/docs/architecture"],
+];
+export const healthChecks = ["Node and workload readiness","Flux reconciliation","Ingress / Gateway routes","Identity and TLS","Storage and backup","Independent recovery","Policy and tenant boundaries","Registry and artifact provenance"];
+export function filterTools(category){return category==="All"?toolCatalog:toolCatalog.filter(t=>t[2]===category);}
+export function exportSimulation(state){return {schema:"perkforge.lifecycle.simulation.v1",simulated:true,mode:state.mode,completedStages:state.stage,step:state.step,history:[...state.history]};}
