@@ -11,3 +11,9 @@ A platform-owned backend can prepare a feature branch and reviewable MR from a p
 ## Engineer cockpit
 
 The toolbox groups inspection, delivery, observability, recovery and governance. Links lead to public documentation or the public platform repository, not private services. The proposed launcher requires authenticated target-specific authorization; no shell, kubeconfig, cluster-admin identity, tokens, or live tool launch is included. Health values are explicitly unknown. The only export is a local JSON simulation record, marked simulated (not auditable operational evidence). Sunday readiness requires separate reviewed backend integration, current recovery, target guard and owner approval; this prototype does not replace the existing runbook.
+
+## Rollback / recovery
+
+A first-class simulation panel distinguishes a proposed configuration revert from stateful recovery. The latter requires an independently verified matching checkpoint and separate human restore authorization in a real implementation. A proposed rollback pauses the simulated promotion until confirmation, scoped run and independent verification; no simplistic schema/data rollback from Git history. The dashboard never auto-advances a real release or makes a destructive restore decision.
+
+PV/PVC and provider recovery (Longhorn, EBS, EFS where supported), database schema and application-consistent backups, object-store/filestore matching checkpoints, etcd and tenant-scoped data all have separate recovery obligations. A live implementation must show actual ownership, checkpoint ID, timestamp, restore verification, target and retention; the prototype labels every checkpoint unknown.
