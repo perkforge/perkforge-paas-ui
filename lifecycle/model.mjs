@@ -38,16 +38,16 @@ export const actions = [
   ["trigger", "Simulate stage workflow", "Explicit release gate"],
   ["verify", "Simulate result accepted", "Independent verifier"],
 ];
-export const initial = (mode = "upgrade") => ({ mode, stage: 0, step: 0, history: [] });
+export const initial = (mode = "upgrade") => ({ mode, stage: 0, step: 0, history: [], rollback: null });
 export function transition(state, action) {
-  if (!["upgrade","install"].includes(state.mode)) return state;
+  if (state.rollback || !["upgrade","install"].includes(state.mode)) return state;
   const stages = workflowStages(state.mode);
   if (!Number.isInteger(state.stage) || state.stage < 0 || state.stage > stages.length ||
       !Number.isInteger(state.step) || state.step < 0 || state.step >= actions.length ||
       state.stage === stages.length || actions[state.step]?.[0] !== action) return state;
   const entry = `SIMULATED · ${stages[state.stage][0]} · ${actions[state.step][1]}`;
   const next = state.step + 1;
-  return { mode: state.mode, stage: next === actions.length ? state.stage + 1 : state.stage,
+  return { mode: state.mode, rollback: null, stage: next === actions.length ? state.stage + 1 : state.stage,
     step: next === actions.length ? 0 : next, history: [...state.history, entry] };
 }
 
@@ -70,4 +70,32 @@ export const toolCatalog = [
 ];
 export const healthChecks = ["Node and workload readiness","Flux reconciliation","Ingress / Gateway routes","Identity and TLS","Storage and backup","Independent recovery","Policy and tenant boundaries","Registry and artifact provenance"];
 export function filterTools(category){return category==="All"?toolCatalog:toolCatalog.filter(t=>t[2]===category);}
-export function exportSimulation(state){return {schema:"perkforge.lifecycle.simulation.v1",simulated:true,mode:state.mode,completedStages:state.stage,step:state.step,history:[...state.history]};}
+export function exportSimulation(state){return {schema:"perkforge.lifecycle.simulation.v1",simulated:true,mode:state.mode,completedStages:state.stage,step:state.step,history:[...state.history],rollback:state.rollback?{...state.rollback}:null};}
+
+export const rollbackPaths = [
+ ["configuration","Configuration revert","Review a new proposal restoring approved Git configuration; no direct main edits."],
+ ["stateful","Stateful recovery","Separate restore approval and verified matching data checkpoint; Git revert alone is insufficient."],
+];
+export function canProposeRollback(state){return !state.rollback && (state.stage>0 || state.step===4);}
+export function rollbackTransition(state,action,kind){
+ if(action==="propose"){
+   if(!canProposeRollback(state)||!rollbackPaths.some(p=>p[0]===kind))return state;
+   const stage=state.step===4 ? state.stage : state.stage-1;
+   return {...state,rollback:{kind,stage,step:0},history:[...state.history,`SIMULATED · rollback proposal · ${kind}`]};
+ }
+ if(!state.rollback)return state;
+ const {rollback:r}=state;
+ if(action==="cancel" && r.step===0)return {...state,rollback:null,history:[...state.history,"SIMULATED · rollback proposal cancelled"]};
+ if(action==="confirm" && r.step===0)return {...state,rollback:{...r,step:1},history:[...state.history,"SIMULATED · human rollback confirmation"]};
+ if(action==="run" && r.step===1)return {...state,rollback:{...r,step:2},history:[...state.history,"SIMULATED · rollback workflow triggered"]};
+ if(action==="verify" && r.step===2)return {...state,stage:r.stage,step:0,rollback:null,history:[...state.history,"SIMULATED · independent rollback verification accepted; promotion reset"]};
+ return state;
+}
+export const dataRecovery = [
+["Git / manifests","Reviewed revert to immutable revision","Not verified"],
+["PV / PVC","Provider-supported snapshot or backup; restore binding and ownership","Not verified"],
+["Database","Application-consistent backup and schema-compatible restore","Not verified"],
+["Object store / filestore","Matching versioned recovery point and integrity check","Not verified"],
+["Cluster state","Independent etcd recovery checkpoint where applicable","Not verified"],
+["Tenant data","Separate tenant scope, access, encryption and ownership","Not verified"],
+];
