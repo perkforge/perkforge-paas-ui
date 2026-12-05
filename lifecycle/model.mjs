@@ -19,6 +19,18 @@ export const stages = [
   ["R6", "Big Bang 4.2", "Verify parent, dependencies, readiness and recovery."],
   ["R7", "Gateway cutover", "Review synthetic route, identity and isolation evidence."],
 ];
+export const installStages = [
+  ["I0", "Define target", "Review environment, provider, profile, scope, capacity and separate cluster identity."],
+  ["I1", "Provision nodes", "Plan supported RHEL hosts, access, DNS, trust, storage and readiness. No live provisioning."],
+  ["I2", "Install RKE2", "Review pinned Kubernetes distribution, network and node readiness."],
+  ["I3", "Bootstrap Flux", "Select immutable source, exact controller pins and target guards."],
+  ["I4", "Big Bang install", "Review exact parent-defined package values, dependency readiness and registry artifacts."],
+  ["I5", "Gateway & identity", "Review Big Bang Istio/Gateway API, TLS, user identity and tenant isolation."],
+  ["I6", "Recovery baseline", "Review independent backup and restore acceptance with synthetic data."],
+  ["I7", "Release acceptance", "Reviewer accepts evidence and explicitly authorizes handoff to operations."],
+];
+export const installGates = ["Capacity and target approval", "Supported version lock", "Isolated identity and trust", "Independent acceptance", "Human release approval"];
+export const workflowStages = mode => mode === "install" ? installStages : stages;
 export const actions = [
   ["propose", "Simulate branch + MR", "Plan author"],
   ["evidence", "Simulate evidence attached", "Independent verifier"],
@@ -26,13 +38,15 @@ export const actions = [
   ["trigger", "Simulate stage workflow", "Explicit release gate"],
   ["verify", "Simulate result accepted", "Independent verifier"],
 ];
-export const initial = () => ({ stage: 0, step: 0, history: [] });
+export const initial = (mode = "upgrade") => ({ mode, stage: 0, step: 0, history: [] });
 export function transition(state, action) {
+  if (!["upgrade","install"].includes(state.mode)) return state;
+  const stages = workflowStages(state.mode);
   if (!Number.isInteger(state.stage) || state.stage < 0 || state.stage > stages.length ||
       !Number.isInteger(state.step) || state.step < 0 || state.step >= actions.length ||
       state.stage === stages.length || actions[state.step]?.[0] !== action) return state;
   const entry = `SIMULATED · ${stages[state.stage][0]} · ${actions[state.step][1]}`;
   const next = state.step + 1;
-  return { stage: next === actions.length ? state.stage + 1 : state.stage,
+  return { mode: state.mode, stage: next === actions.length ? state.stage + 1 : state.stage,
     step: next === actions.length ? 0 : next, history: [...state.history, entry] };
 }
