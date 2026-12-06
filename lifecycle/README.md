@@ -17,3 +17,16 @@ The toolbox groups inspection, delivery, observability, recovery and governance.
 A first-class simulation panel distinguishes a proposed configuration revert from stateful recovery. The latter requires an independently verified matching checkpoint and separate human restore authorization in a real implementation. A proposed rollback pauses the simulated promotion until confirmation, scoped run and independent verification; no simplistic schema/data rollback from Git history. The dashboard never auto-advances a real release or makes a destructive restore decision.
 
 PV/PVC and provider recovery (Longhorn, EBS, EFS where supported), database schema and application-consistent backups, object-store/filestore matching checkpoints, etcd and tenant-scoped data all have separate recovery obligations. A live implementation must show actual ownership, checkpoint ID, timestamp, restore verification, target and retention; the prototype labels every checkpoint unknown.
+
+## Janus mission control preview
+
+The local versioned plan supports install, upgrade, assessment, rollback,
+recovery and dedicated tenant capacity workflows. Task ownership and demo
+review state persist in browser localStorage; the plan can be exported. This
+is not a shared or authenticated plan store. Movable panes use accessible
+up/down controls and desktop panes can be vertically resized. The agent
+workbench, microVM inventory (issue #4) and provider topology are explicitly
+disconnected fixtures; no agent or external environment is triggered.
+Run `node --test model.test.mjs workspace-model.test.mjs` for the 15 offline
+model tests. Separate portal integration and real provider authorization
+are future review gates.
