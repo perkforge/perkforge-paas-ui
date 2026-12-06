@@ -4,3 +4,5 @@ test("reject malformed saved state",()=>{assert.deepEqual(normalize({schema:1}),
 test("valid saved state persists",()=>{const a=revise(emptyPlan(),{workflow:"Long-term assessment"});assert.deepEqual(normalize(JSON.parse(JSON.stringify(a))),a);});
 test("pane order is reversible",()=>{const a=emptyPlan();assert.deepEqual(movePane(movePane(a,"plan",1),"plan",-1).order,a.order);});
 test("fixtures are explicitly identified",()=>{assert.ok(demoEnvironments.every(x=>x.id.startsWith("demo-")&&x.state.includes("fixture")));});
+import {normalizeLayout,defaultLayout} from "./workspace-model.mjs";
+test("ultrawide defaults and bounded preferences",()=>{assert.deepEqual(normalizeLayout(null),defaultLayout);assert.deepEqual(normalizeLayout({canvas:99999,pane:50}),{canvas:4400,pane:360});});

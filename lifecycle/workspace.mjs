@@ -1,4 +1,4 @@
-import {workflows,panes,demoEnvironments,emptyPlan,normalize,revise,movePane} from "./workspace-model.mjs";
+import {workflows,panes,demoEnvironments,emptyPlan,normalize,revise,movePane,defaultLayout,normalizeLayout} from "./workspace-model.mjs";
 const host=document.querySelector("#janus-panes"),key="janus-demo-plan-v1";
 let plan=emptyPlan();try{plan=normalize(JSON.parse(localStorage.getItem(key)));}catch{}
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -35,3 +35,19 @@ function render(){
  }
 }
 render();
+
+const layoutKey="janus-demo-layout-v1";
+let layout=defaultLayout;try{layout=normalizeLayout(JSON.parse(localStorage.getItem(layoutKey)));}catch{}
+function applyLayout(next){
+ layout=normalizeLayout(next);
+ document.documentElement.style.setProperty("--janus-canvas",layout.canvas+"px");
+ document.documentElement.style.setProperty("--janus-pane-min",layout.pane+"px");
+ for(const [id,value] of [["canvas",layout.canvas],["pane",layout.pane]]){
+  document.querySelector("#"+id+"-width").value=value;
+  document.querySelector("#"+id+"-value").value=value+" px";
+ }
+ try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch{}
+}
+for(const id of ["canvas","pane"])document.querySelector("#"+id+"-width").oninput=e=>applyLayout({...layout,[id]:Number(e.target.value)});
+document.querySelector("#reset-layout").onclick=()=>applyLayout(defaultLayout);
+applyLayout(layout);
