@@ -17,3 +17,8 @@ export function movePane(plan,id,direction){
  if(i<0||j<0||j>=order.length)return plan;
  [order[i],order[j]]=[order[j],order[i]];return revise(plan,{order});
 }
+export const defaultLayout = {canvas:3200,pane:480};
+export function normalizeLayout(value){
+ const clamp=(v,min,max)=>Number.isFinite(v)?Math.min(max,Math.max(min,Math.round(v))):null;
+ return {canvas:clamp(value?.canvas,1280,4400)??defaultLayout.canvas,pane:clamp(value?.pane,360,960)??defaultLayout.pane};
+}

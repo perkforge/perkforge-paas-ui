@@ -30,3 +30,11 @@ disconnected fixtures; no agent or external environment is triggered.
 Run `node --test model.test.mjs workspace-model.test.mjs` for the 15 offline
 model tests. Separate portal integration and real provider authorization
 are future review gates.
+
+## Ultrawide layout
+
+Canvas width is adjustable between 1280 and 4400 CSS pixels, with viewport
+clamping. Minimum pane width is adjustable between 360 and 960 pixels, so the
+four mission-control panels reflow into up to four columns. Both preferences
+persist locally and reset independently of the plan. Small screens use one
+column. No server-side preference store or live connection is added.
